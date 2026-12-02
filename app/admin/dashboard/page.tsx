@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { fechaBolivia, OFFSET_BOLIVIA } from '@/lib/fecha'
 import {
   TrendingUp, ShoppingCart, Users, Package,
   AlertTriangle, Banknote, CreditCard, Smartphone, ArrowUpRight
@@ -6,14 +7,14 @@ import {
 
 export default async function DashboardPage() {
   const supabase = await createClient()
-  const hoy = new Date().toISOString().split('T')[0]
+  // Medianoche de hoy en Bolivia; no hace falta tope superior porque no hay ventas futuras
+  const inicioHoy = `${fechaBolivia()}T00:00:00${OFFSET_BOLIVIA}`
 
   // Ventas de hoy
   const { data: ventasHoy } = await supabase
     .from('ventas')
     .select('total, metodo_pago, estado')
-    .gte('created_at', `${hoy}T00:00:00`)
-    .lte('created_at', `${hoy}T23:59:59`)
+    .gte('created_at', inicioHoy)
 
   const ventasCompletadas = ventasHoy?.filter(v => v.estado === 'completada') ?? []
   const totalHoy = ventasCompletadas.reduce((s, v) => s + Number(v.total), 0)
@@ -55,7 +56,7 @@ export default async function DashboardPage() {
   const { data: topProductos } = await supabase
     .from('detalle_ventas')
     .select('nombre_producto, cantidad, subtotal')
-    .gte('created_at', `${hoy}T00:00:00`)
+    .gte('created_at', inicioHoy)
     .order('cantidad', { ascending: false })
     .limit(5)
 

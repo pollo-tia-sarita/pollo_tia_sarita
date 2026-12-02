@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import PortalClient from './PortalClient'
+import { fechaBolivia } from '@/lib/fecha'
 
 export const dynamic = 'force-dynamic'
 
@@ -28,7 +29,7 @@ export default async function PortalPage() {
     .limit(10)
 
   // Obtener la bitácora de HOY para este empleado
-  const today = new Date().toISOString().split('T')[0] // Formato YYYY-MM-DD
+  const today = fechaBolivia() // Formato YYYY-MM-DD
   const { data: bitacoraHoy } = await supabase
     .from('bitacora_asistencia')
     .select('*')

@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import ReportesClient from './ReportesClient'
 import { LineChart, Calendar } from 'lucide-react'
+import { fechaBolivia, OFFSET_BOLIVIA } from '@/lib/fecha'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,11 +18,12 @@ export default async function ReportesAdminPage({ searchParams }: PageProps) {
   const thirtyDaysAgo = new Date()
   thirtyDaysAgo.setDate(today.getDate() - 30)
 
-  const desdeStr = params.desde || thirtyDaysAgo.toISOString().split('T')[0]
-  const hastaStr = params.hasta || today.toISOString().split('T')[0]
+  const desdeStr = params.desde || fechaBolivia(thirtyDaysAgo)
+  const hastaStr = params.hasta || fechaBolivia(today)
 
-  const desde = `${desdeStr}T00:00:00`
-  const hasta = `${hastaStr}T23:59:59`
+  // Días completos en hora de Bolivia (timestamptz tiene precisión de microsegundos)
+  const desde = `${desdeStr}T00:00:00${OFFSET_BOLIVIA}`
+  const hasta = `${hastaStr}T23:59:59.999999${OFFSET_BOLIVIA}`
 
   // 2. Obtener Ventas Filtradas con sus Relaciones
   const { data: ventas, error: errVentas } = await supabase
@@ -49,7 +51,7 @@ export default async function ReportesAdminPage({ searchParams }: PageProps) {
 
   if (ventas) {
     for (const v of ventas) {
-      const fecha = v.created_at.split('T')[0]
+      const fecha = fechaBolivia(new Date(v.created_at))
       const sucNombre = Array.isArray(v.sucursales) ? (v.sucursales as any)[0]?.nombre : (v.sucursales as any)?.nombre || 'Desconocido'
       const keyDiaria = `${fecha}_${v.sucursal_id}`
       

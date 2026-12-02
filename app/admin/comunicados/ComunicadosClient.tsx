@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import toast, { Toaster } from 'react-hot-toast'
 import { Bell, Send, Trash2 } from 'lucide-react'
+import { fechaBolivia } from '@/lib/fecha'
 
 export default function ComunicadosClient({ comunicados: initialData, userId }: { comunicados: any[], userId: string }) {
   const supabase = createClient()
@@ -72,7 +73,7 @@ export default function ComunicadosClient({ comunicados: initialData, userId }: 
                           item.mensaje.toLowerCase().includes(searchTerm.toLowerCase())
     
     const rawDate = item.created_at || item.fecha
-    const itemDate = rawDate ? new Date(rawDate).toISOString().split('T')[0] : ''
+    const itemDate = rawDate ? fechaBolivia(new Date(rawDate)) : ''
     const matchesDate = !filtroFecha || itemDate === filtroFecha
 
     const targetRoles = item.roles_destino || []

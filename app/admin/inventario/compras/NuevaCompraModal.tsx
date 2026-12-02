@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { X, Check, Search, Plus, Trash2, ShoppingCart } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'react-hot-toast'
+import { fechaBolivia } from '@/lib/fecha'
 
 interface Proveedor { id: string, nombre: string }
 interface Insumo { id: string, nombre: string, unidad: string, sucursal_id: string }
@@ -112,7 +113,8 @@ export default function NuevaCompraModal({ isOpen, onClose, sucursales, proveedo
           registrado_por: currentUser,
           numero_factura: factura || null,
           total: total,
-          observaciones: observaciones || null
+          observaciones: observaciones || null,
+          fecha_compra: fechaBolivia() // el default CURRENT_DATE de la BD va en UTC: desde las 20:00 sería mañana
         }])
         .select()
         .single()

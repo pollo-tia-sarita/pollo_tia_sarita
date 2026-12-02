@@ -111,7 +111,7 @@ export default async function CajaAdminPage() {
                     )}
                   </td>
                   <td className="text-sm text-gray font-mono">
-                    {new Date(turno.fecha_apertura).toLocaleString('es-BO', { dateStyle: 'short', timeStyle: 'short' })}
+                    {new Date(turno.fecha_apertura).toLocaleString('es-BO', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/La_Paz' })}
                   </td>
                   
                   <td className="text-right font-mono" style={{ color: 'var(--text-200)' }}>

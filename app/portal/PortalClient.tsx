@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import toast, { Toaster } from 'react-hot-toast'
 import { MapPin, Watch, ShieldAlert, CheckCircle, Bell, Clock, LogOut } from 'lucide-react'
 import { useComunicados } from '@/lib/hooks/useComunicados'
+import { fechaBolivia } from '@/lib/fecha'
 
 export default function PortalClient({ perfil, comunicados: initialComunicados, bitacora: initialBitacora }: { perfil: any, comunicados: any[], bitacora: any }) {
   const supabase = createClient()
@@ -29,7 +30,7 @@ export default function PortalClient({ perfil, comunicados: initialComunicados, 
     try {
       if (isClockIn) {
         // Marcar Entrada (INSERT)
-        const todayStr = new Date().toISOString().split('T')[0]
+        const todayStr = fechaBolivia(nowLocal)
         const { data, error } = await supabase
           .from('bitacora_asistencia')
           .insert({

@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Clock, Search, ChevronLeft, ChevronRight } from 'lucide-react'
+import { fechaBolivia } from '@/lib/fecha'
 
 const PAGE_SIZE = 20
 
@@ -17,7 +18,7 @@ export default function AsistenciaPage() {
   const [filtroFecha, setFiltroFecha] = useState('')
 
   // Fecha de hoy para resaltar
-  const todayStr = new Date().toISOString().split('T')[0]
+  const todayStr = fechaBolivia()
 
   const fetchRegistros = useCallback(async () => {
     setLoading(true)
@@ -66,8 +67,9 @@ export default function AsistenciaPage() {
     return `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`
   }
 
+  // 'YYYY-MM-DD' solo se parsea como medianoche UTC (en Bolivia sería el día anterior); al mediodía no cambia de día
   const formatFecha = (str: string) =>
-    new Date(str).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })
+    new Date(str + 'T12:00:00').toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })
 
   const totalPaginas = Math.ceil(total / PAGE_SIZE)
 

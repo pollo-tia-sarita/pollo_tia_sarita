@@ -101,7 +101,8 @@ export default function ComprasClient({ initialData, sucursales, proveedores, in
 
       <div className="compras-stack" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         {filteredCompras.map(compra => {
-          const fechaFormateada = new Date(compra.fecha_compra).toLocaleDateString('es-BO', { 
+          // fecha_compra es DATE: 'YYYY-MM-DD' solo se lee como medianoche UTC (el día anterior en Bolivia)
+          const fechaFormateada = new Date(compra.fecha_compra + 'T12:00:00').toLocaleDateString('es-BO', {
             day: '2-digit', month: 'short', year: 'numeric' 
           })
 

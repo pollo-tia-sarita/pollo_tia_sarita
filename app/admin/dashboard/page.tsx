@@ -63,8 +63,9 @@ export default async function DashboardPage() {
   const fmt = (n: number) =>
     new Intl.NumberFormat('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)
 
+  // Se formatea en el servidor: sin timeZone saldría en la zona del servidor (UTC en la nube)
   const fmtHora = (d: string) =>
-    new Date(d).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' })
+    new Date(d).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit', timeZone: 'America/La_Paz' })
 
   const metodoPagoIcon = (m: string) => {
     if (m === 'efectivo')      return <Banknote size={14} className="text-green" />

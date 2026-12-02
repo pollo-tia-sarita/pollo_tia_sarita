@@ -45,6 +45,8 @@ SUPABASE_SERVICE_ROLE_KEY=eyJhbGci...   ← (este va en Settings → API → ser
 4. Copia **todo el contenido** y pégalo en el editor de Supabase
 5. Haz clic en **"Run"** (o Ctrl+Enter)
 6. Verifica que aparezca: `Success. No rows returned`
+7. Repite lo mismo (New query → pegar → Run) con cada archivo `database/migration_*.sql`.
+   Sin `migration_numero_ticket_diario.sql` los tickets **no** se reinician cada día.
 
 ---
 

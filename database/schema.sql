@@ -414,9 +414,10 @@ CREATE TRIGGER trg_sincronizar_rol_enum
 -- ============================================================
 
 CREATE OR REPLACE FUNCTION actualizar_totales_turno()
-RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER AS $$
+RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
-    IF NEW.estado = 'completada' THEN
+    -- solo si recién queda completada (si ya lo estaba, no suma dos veces)
+    IF NEW.estado = 'completada' AND (TG_OP = 'INSERT' OR OLD.estado IS DISTINCT FROM 'completada') THEN
         UPDATE turnos SET
             total_efectivo      = CASE WHEN NEW.metodo_pago = 'efectivo'      THEN total_efectivo + NEW.total      ELSE total_efectivo      END,
             total_tarjeta       = CASE WHEN NEW.metodo_pago = 'tarjeta'       THEN total_tarjeta + NEW.total       ELSE total_tarjeta       END,
@@ -426,7 +427,8 @@ BEGIN
         WHERE id = NEW.turno_id;
     END IF;
 
-    IF OLD IS NOT NULL AND OLD.estado = 'completada' AND NEW.estado = 'anulada' THEN
+    -- TG_OP y no "OLD IS NOT NULL": en una fila eso es falso si alguna columna es NULL
+    IF TG_OP = 'UPDATE' AND OLD.estado = 'completada' AND NEW.estado IS DISTINCT FROM 'completada' THEN
         UPDATE turnos SET
             total_efectivo      = CASE WHEN OLD.metodo_pago = 'efectivo'      THEN total_efectivo - OLD.total      ELSE total_efectivo      END,
             total_tarjeta       = CASE WHEN OLD.metodo_pago = 'tarjeta'       THEN total_tarjeta - OLD.total       ELSE total_tarjeta       END,
